@@ -1,4 +1,4 @@
-using System;
+sing System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,42 +15,58 @@ namespace SydneyHotel
             public string roomService { get; set; }
             public double totalPrice { get; set; }
 
+            // NEW FIELDS
+            public DateTime checkInDate { get; set; }
+            public DateTime checkInTime { get; set; }
+            public DateTime checkOutTime { get; set; }
+            public bool isCheckedIn { get; set; }
         }
+
         // calulation of room services
         //Pujan Budathoki
         static double Price(int night, string isRoomService)
         {
             double price = 0;
-            if((night > 0 )&& (night <= 3))
-                price = 100*night; 
-            else if((night > 3 )&& (night <= 10))
-                price = 80.5*night; 
-            else if((night > 10 )&& (night <= 20))
-                price = 75.3*night;
+            if ((night > 0) && (night <= 3))
+                price = 100 * night;
+            else if ((night > 3) && (night <= 10))
+                price = 80.5 * night;
+            else if ((night > 10) && (night <= 20))
+                price = 75.3 * night;
             //roomservice should be checked to lower yes
-            if(isRoomService.ToLower()=="yes")
-                return price+price*0.1;
+            if (isRoomService.ToLower() == "yes")
+                return price + price * 0.1;
             else
                 return price;
 
         }
         static void Main(string[] args)
         {
-            Console.WriteLine(".................Welcome to Sydney Hotel...............");
+            Console.WriteLine("Welcome to Sydney Grand Hotel Reservation System");
+            Console.WriteLine("Date: " + DateTime.Now.ToShortDateString());
             Console.Write("\nEnter no. of Customer: ");
             int n = Convert.ToInt32(Console.ReadLine());
             Console.WriteLine("\n--------------------------------------------------------------------\n");
 
             ReservationDetail[] rd = new ReservationDetail[n];
 
-            for(int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++)
             {
                 rd[i] = new ReservationDetail();
                 Console.Write("Enter customer name: ");
-                rd[i].customerName=Console.ReadLine();
+                rd[i].customerName = Console.ReadLine();
+
+                Console.Write("Enter check-in date (yyyy-mm-dd): ");
+                rd[i].checkInDate = DateTime.Parse(Console.ReadLine());
+
+                Console.Write("Enter check-in time (HH:mm): ");
+                rd[i].checkInTime = DateTime.Parse(Console.ReadLine());
+
 
                 Console.Write("Enter the number of nights: ");
-                rd[i].nights=Convert.ToInt32(Console.ReadLine());
+                rd[i].nights = Convert.ToInt32(Console.ReadLine());
+                rd[i].checkOutTime = rd[i].checkInDate.AddDays(rd[i].nights);
+
                 if (!(rd[i].nights > 0) && (rd[i].nights <= 20))
                 {
                     Console.Write("Number of nights in between 1 to 20: ");
@@ -60,32 +76,48 @@ namespace SydneyHotel
                 }
 
                 Console.Write("Enter yes/no to indicate wheather you want ta room service: ");
-                rd[i].roomService=Console.ReadLine();
+                rd[i].roomService = Console.ReadLine();
 
                 rd[i].totalPrice = Price(rd[i].nights, rd[i].roomService);
                 Console.WriteLine($"The total price from {rd[i].customerName} is ${rd[i].totalPrice}");
                 Console.WriteLine("\n--------------------------------------------------------------------");
 
+                Console.Write("Has the customer checked in? (yes/no): ");
+                string status = Console.ReadLine().ToLower();
+                rd[i].isCheckedIn = status == "yes";
+
             }
-    
-            var (minPrice,minindex) = rd.Select(x=>x.totalPrice).Select((m,i) => (m,i)).Min();
-            var (maxPrice,maxindex) = rd.Select(x => x.totalPrice).Select((m, i) => (m, i)).Max();
+
+            var (minPrice, minindex) = rd.Select(x => x.totalPrice).Select((m, i) => (m, i)).Min();
+            var (maxPrice, maxindex) = rd.Select(x => x.totalPrice).Select((m, i) => (m, i)).Max();
 
             ReservationDetail maxrd = rd[maxindex];
-            ReservationDetail minrd =rd[minindex];
+            ReservationDetail minrd = rd[minindex];
 
-            Console.WriteLine("\n\t\t\t\tSummary of reservation");
-            Console.WriteLine("--------------------------------------------------------------------\n");
-            Console.WriteLine("Name\t\tNumber of nights\t\tRoom service\t\tCharge");
-            Console.WriteLine($"{minrd.customerName}\t\t\t{minrd.nights}\t\t\t{minrd.roomService}\t\t\t{minrd.totalPrice}");
-            Console.WriteLine($"{maxrd.customerName}\t\t{maxrd.nights}\t\t\t{maxrd.roomService}\t\t\t{maxrd.totalPrice}");
-            Console.WriteLine("\n--------------------------------------------------------------------\n");
-            Console.WriteLine($"The customer spending most is {maxrd.customerName} ${maxrd.totalPrice}");
-            Console.WriteLine($"The customer spending least is {minrd.customerName} ${minrd.totalPrice}");
-            Console.WriteLine($"Press any key to continue....");
-            Console.ReadLine();
+
+            Console.WriteLine("\n\t\t\t\tSummary of Reservations");
+            Console.WriteLine("--------------------------------------------------------------------------------");
+            Console.WriteLine("Name\tCheck-in Date\tCheck-in Time\tCheck-out Date\tCheck-out Time\tStatus\t\tCharge");
+
+            for (int i = 0; i < rd.Length; i++)
+            {
+                Console.WriteLine(
+                    $"{rd[i].customerName}\t" +
+                    $"{rd[i].checkInDate:dd/MM/yyyy}\t" +
+                    $"{rd[i].checkInTime:hh:mm tt}\t" +
+                    $"{rd[i].checkOutTime:dd/MM/yyyy}\t" +
+                    $"{rd[i].checkOutTime:hh:mm tt}\t" +
+                    $"{(rd[i].isCheckedIn ? "Checked In" : "Not Checked In")}\t" +
+                    $"${rd[i].totalPrice}"
+                );
+            }
+
+            Console.WriteLine("--------------------------------------------------------------------------------");
+
+
+            Console.WriteLine("\n---------------------------------------------------------------------------------------------\n");
+
 
         }
     }
 }
-
